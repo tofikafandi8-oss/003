@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TENSE MASTER - Deep Logic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00ffff;
+            --bg-dark: #050508;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .aurora {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 30%, rgba(255, 0, 255, 0.1), transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(0, 255, 255, 0.1), transparent 40%);
+            filter: blur(80px);
+        }
+
+        .font-neon { font-family: 'Orbitron', sans-serif; }
+        
+        .pop-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 5px 5px 0px var(--neon-pink);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pop-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+            box-shadow: 5px 5px 0px var(--neon-blue);
+        }
+
+        .category-card {
+            cursor: pointer;
+            text-align: center;
+            padding: 2.5rem 1rem;
+        }
+
+        .access-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .access-input:focus {
+            border-color: var(--neon-blue);
+            outline: none;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .btn-play {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            transition: 0.2s;
+        }
+
+        .btn-play:hover:not(:disabled) {
+            background: var(--neon-blue);
+            color: black;
+            transform: scale(1.1);
+        }
+
+        .btn-play.playing {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .animate-shake { animation: shake 0.2s ease-in-out 0s 2; }
+
+        .fs-toggle {
+            position: fixed;
+            top: 1rem; right: 1rem;
+            z-index: 100;
+            background: rgba(255,255,255,0.1);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 1rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-icon-btn:hover {
+            background: var(--neon-pink);
+            color: white;
+            border-color: var(--neon-pink);
+            transform: scale(1.1);
+        }
+
+        .topic-item {
+            cursor: pointer;
+            background: rgba(255,255,255,0.02);
+            border-left: 4px solid transparent;
+            transition: 0.3s;
+        }
+        .topic-item:hover {
+            background: rgba(255,255,255,0.08);
+            border-left-color: var(--neon-blue);
+            padding-left: 1.5rem;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="aurora"></div>
+    
+    <div class="fs-toggle" onclick="toggleFullscreen()">
+        <i data-lucide="maximize" id="fs-icon" class="w-5 h-5"></i>
+    </div>
+
+    <div id="app" class="max-w-4xl mx-auto pt-10 pb-32">
+        <!-- Konten diisi oleh JavaScript -->
+    </div>
+
+    <footer class="fixed bottom-0 left-0 w-full p-4 bg-black/80 backdrop-blur-md border-t border-white/10 z-50">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+            <div class="text-[10px] font-black tracking-widest uppercase text-white/40">
+                Created by: <span class="text-cyan-400">Tofik Afandi</span> | ES Teacher
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/6281387642599" target="_blank" class="flex items-center gap-1 text-white/60 hover:text-green-400 text-[10px] font-bold transition-colors">
+                    <i data-lucide="message-circle" class="w-3 h-3"></i> 081387642599
+                </a>
+                <a href="https://www.tiktok.com/@tofik.afandi" target="_blank" class="flex items-center gap-1 text-white/60 hover:text-pink-400 text-[10px] font-bold transition-colors">
+                    <i data-lucide="music-2" class="w-3 h-3"></i> @tofik.afandi
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const ACCESS_CODE = "grey";
+
+        let state = {
+            isAuthorized: false,
+            view: 'main', 
+            selectedCategory: null,
+            selectedTopic: null
+        };
+
+        const categories = {
+            present: {
+                label: "Present Tenses",
+                icon: "clock",
+                color: "text-cyan-400",
+                topics: [
+                    {
+                        id: "simple_present",
+                        title: "Simple Present",
+                        formula: "S + V1 (s/es)",
+                        desc: "Digunakan untuk menyatakan fakta umum, kebiasaan, atau kebenaran mutlak.",
+                        examples: [
+                            { en: "The sun rises in the east.", id: "Matahari terbit di timur." },
+                            { en: "I drink coffee every morning.", id: "Saya minum kopi setiap pagi." },
+                            { en: "They speak English very well.", id: "Mereka berbicara bahasa Inggris dengan sangat baik." },
+                            { en: "Water boils at one hundred degrees.", id: "Air mendidih pada suhu seratus derajat." },
+                            { en: "She works as a teacher in Jakarta.", id: "Dia bekerja sebagai guru di Jakarta." }
+                        ]
+                    },
+                    {
+                        id: "present_continuous",
+                        title: "Present Continuous",
+                        formula: "S + am/is/are + V-ing",
+                        desc: "Digunakan untuk aksi yang sedang berlangsung saat ini atau rencana masa depan yang pasti.",
+                        examples: [
+                            { en: "I am learning English now.", id: "Saya sedang belajar bahasa Inggris sekarang." },
+                            { en: "They are playing football in the field.", id: "Mereka sedang bermain bola di lapangan." },
+                            { en: "She is cooking dinner for us.", id: "Dia sedang memasak makan malam untuk kita." },
+                            { en: "We are watching a movie tonight.", id: "Kita akan menonton film malam ini." },
+                            { en: "The cat is sleeping on the sofa.", id: "Kucing itu sedang tidur di atas sofa." }
+                        ]
+                    },
+                    {
+                        id: "present_perfect",
+                        title: "Present Perfect",
+                        formula: "S + have/has + V3",
+                        desc: "Aksi yang sudah selesai di masa lalu namun waktu spesifiknya tidak penting, atau hasilnya masih terasa.",
+                        examples: [
+                            { en: "I have finished my homework.", id: "Saya sudah menyelesaikan PR saya." },
+                            { en: "She has lost her key.", id: "Dia telah kehilangan kuncinya." },
+                            { en: "We have visited Paris twice.", id: "Kami sudah mengunjungi Paris dua kali." },
+                            { en: "He has lived here for ten years.", id: "Dia sudah tinggal di sini selama sepuluh tahun." },
+                            { en: "They have already eaten lunch.", id: "Mereka sudah makan siang." }
+                        ]
+                    },
+                    {
+                        id: "present_perfect_continuous",
+                        title: "Present Perfect Continuous",
+                        formula: "S + have/has + been + V-ing",
+                        desc: "Menekankan durasi aksi yang dimulai di masa lalu dan masih berlangsung hingga sekarang.",
+                        examples: [
+                            { en: "It has been raining for two hours.", id: "Sudah hujan selama dua jam." },
+                            { en: "I have been waiting for you since morning.", id: "Saya sudah menunggu kamu sejak pagi." },
+                            { en: "She has been studying all day.", id: "Dia sudah belajar sepanjang hari." },
+                            { en: "They have been working on this project.", id: "Mereka sudah mengerjakan proyek ini." },
+                            { en: "We have been living in this city for ages.", id: "Kami sudah tinggal di kota ini sejak lama." }
+                        ]
+                    }
+                ]
+            },
+            past: {
+                label: "Past Tenses",
+                icon: "history",
+                color: "text-pink-500",
+                topics: [
+                    {
+                        id: "simple_past",
+                        title: "Simple Past",
+                        formula: "S + V2",
+                        desc: "Kejadian yang dimulai dan benar-benar berakhir di masa lalu pada waktu tertentu.",
+                        examples: [
+                            { en: "I watched a movie yesterday.", id: "Saya menonton film kemarin." },
+                            { en: "We met in 2015.", id: "Kami bertemu pada tahun 2015." },
+                            { en: "He bought a new car last week.", id: "Dia membeli mobil baru minggu lalu." },
+                            { en: "She called me five minutes ago.", id: "Dia menelpon saya lima menit yang lalu." },
+                            { en: "They graduated from university.", id: "Mereka lulus dari universitas." }
+                        ]
+                    },
+                    {
+                        id: "past_continuous",
+                        title: "Past Continuous",
+                        formula: "S + was/were + V-ing",
+                        desc: "Aksi yang sedang berlangsung di titik waktu tertentu di masa lampau.",
+                        examples: [
+                            { en: "I was sleeping when you called.", id: "Saya sedang tidur ketika kamu menelpon." },
+                            { en: "They were studying at 8 PM.", id: "Mereka sedang belajar jam 8 malam." },
+                            { en: "She was dancing while he was singing.", id: "Dia sedang menari selagi dia sedang bernyanyi." },
+                            { en: "It was raining all night long.", id: "Hujan turun sepanjang malam." },
+                            { en: "We were walking home when it happened.", id: "Kita sedang berjalan pulang saat itu terjadi." }
+                        ]
+                    },
+                    {
+                        id: "past_perfect",
+                        title: "Past Perfect",
+                        formula: "S + had + V3",
+                        desc: "Aksi yang terjadi dan selesai sebelum aksi lampau lainnya terjadi.",
+                        examples: [
+                            { en: "The train had left when I arrived.", id: "Kereta sudah berangkat saat saya tiba." },
+                            { en: "I had eaten before she came.", id: "Saya sudah makan sebelum dia datang." },
+                            { en: "They had cleaned the house already.", id: "Mereka sudah membersihkan rumahnya." },
+                            { en: "She had never seen a snow before.", id: "Dia belum pernah melihat salju sebelumnya." },
+                            { en: "By the time we got there, the movie had started.", id: "Saat kita sampai di sana, filmnya sudah mulai." }
+                        ]
+                    },
+                    {
+                        id: "past_perfect_continuous",
+                        title: "Past Perfect Continuous",
+                        formula: "S + had + been + V-ing",
+                        desc: "Durasi aksi yang berlangsung terus-menerus sebelum titik waktu lampau tertentu.",
+                        examples: [
+                            { en: "He had been working for ten hours.", id: "Dia sudah bekerja selama sepuluh jam." },
+                            { en: "I had been living there for a year.", id: "Saya sudah tinggal di sana selama setahun." },
+                            { en: "They had been playing for two hours.", id: "Mereka sudah bermain selama dua jam." },
+                            { en: "She had been crying before she left.", id: "Dia sudah menangis sebelum dia pergi." },
+                            { en: "We had been waiting since noon.", id: "Kami sudah menunggu sejak tengah hari." }
+                        ]
+                    }
+                ]
+            },
+            future: {
+                label: "Future Tenses",
+                icon: "forward",
+                color: "text-purple-400",
+                topics: [
+                    {
+                        id: "simple_future",
+                        title: "Simple Future",
+                        formula: "S + will + V1",
+                        desc: "Menyatakan keputusan spontan, janji, prediksi, atau rencana di masa depan.",
+                        examples: [
+                            { en: "I will help you later.", id: "Saya akan membantumu nanti." },
+                            { en: "It will rain tomorrow.", id: "Besok akan hujan." },
+                            { en: "We will meet again next week.", id: "Kita akan bertemu lagi minggu depan." },
+                            { en: "She will be a doctor one day.", id: "Dia akan menjadi dokter suatu hari nanti." },
+                            { en: "They will win the game.", id: "Mereka akan memenangkan pertandingan." }
+                        ]
+                    },
+                    {
+                        id: "future_continuous",
+                        title: "Future Continuous",
+                        formula: "S + will be + V-ing",
+                        desc: "Aksi yang diprediksi akan sedang berlangsung di waktu tertentu di masa depan.",
+                        examples: [
+                            { en: "I will be flying to Bali tomorrow.", id: "Saya akan sedang terbang ke Bali besok." },
+                            { en: "They will be having dinner at 7.", id: "Mereka akan sedang makan malam jam 7." },
+                            { en: "She will be studying when you arrive.", id: "Dia akan sedang belajar saat kamu sampai." },
+                            { en: "We will be waiting for you.", id: "Kami akan sedang menunggu kamu." },
+                            { en: "He will be working all day tomorrow.", id: "Dia akan sedang bekerja seharian besok." }
+                        ]
+                    },
+                    {
+                        id: "future_perfect",
+                        title: "Future Perfect",
+                        formula: "S + will have + V3",
+                        desc: "Aksi yang diprediksi akan sudah selesai sebelum titik waktu tertentu di masa depan.",
+                        examples: [
+                            { en: "I will have graduated by next year.", id: "Saya akan sudah lulus menjelang tahun depan." },
+                            { en: "She will have arrived by noon.", id: "Dia akan sudah sampai menjelang siang." },
+                            { en: "They will have finished the building.", id: "Mereka akan sudah menyelesaikan bangunannya." },
+                            { en: "By tomorrow, I will have read the book.", id: "Menjelang besok, saya akan sudah membaca buku itu." },
+                            { en: "We will have been married for ten years.", id: "Kita akan sudah menikah selama sepuluh tahun." }
+                        ]
+                    },
+                    {
+                        id: "future_perfect_continuous",
+                        title: "Future Perfect Continuous",
+                        formula: "S + will have been + V-ing",
+                        desc: "Durasi aksi yang diprediksi akan berlangsung hingga titik waktu di masa depan.",
+                        examples: [
+                            { en: "I will have been working here for five years.", id: "Saya akan sudah bekerja di sini selama 5 tahun." },
+                            { en: "He will have been waiting for an hour.", id: "Dia akan sudah menunggu selama satu jam." },
+                            { en: "They will have been traveling for a month.", id: "Mereka akan sudah bepergian selama satu bulan." },
+                            { en: "By 2030, we will have been living here.", id: "Menjelang 2030, kita akan sudah tinggal di sini." },
+                            { en: "She will have been sleeping for 8 hours.", id: "Dia akan sudah tidur selama 8 jam." }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => console.log(err));
+                document.getElementById('fs-icon').setAttribute('data-lucide', 'minimize');
+            } else {
+                document.exitFullscreen().catch(err => console.log(err));
+                document.getElementById('fs-icon').setAttribute('data-lucide', 'maximize');
+            }
+            lucide.createIcons();
+        }
+
+        function checkAccess() {
+            const input = document.getElementById('accessInput');
+            if (input.value.toLowerCase() === ACCESS_CODE) {
+                state.isAuthorized = true;
+                render();
+            } else {
+                input.classList.add('border-red-500', 'animate-shake');
+                setTimeout(() => input.classList.remove('border-red-500', 'animate-shake'), 500);
+            }
+        }
+
+        function navigateTo(view, cat = null, topic = null) {
+            state.view = view;
+            state.selectedCategory = cat;
+            state.selectedTopic = topic;
+            window.scrollTo(0,0);
+            render();
+        }
+
+        // --- FUNGSI SUARA DENGAN SPEED DIPERLAMBAT ---
+        function speak(text, btn) {
+            if (!('speechSynthesis' in window)) {
+                console.error("Browser tidak mendukung Speech Synthesis");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            
+            // Speed (rate) diperlambat menjadi 0.75 (sebelumnya 0.9)
+            // Range rate adalah 0.1 sampai 10. Angka 1 adalah normal.
+            utterance.rate = 0.75; 
+            utterance.pitch = 1;
+
+            const voices = window.speechSynthesis.getVoices();
+            const englishVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google')) || voices.find(v => v.lang.startsWith('en'));
+            if (englishVoice) utterance.voice = englishVoice;
+
+            utterance.onstart = () => {
+                btn.classList.add('playing');
+            };
+
+            utterance.onend = () => {
+                btn.classList.remove('playing');
+            };
+
+            utterance.onerror = (event) => {
+                console.error("SpeechSynthesis Error:", event);
+                btn.classList.remove('playing');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (!state.isAuthorized) {
+                app.innerHTML = `
+                    <div class="flex flex-col items-center justify-center min-h-[70vh]">
+                        <div class="text-center mb-8">
+                            <h1 class="font-neon text-4xl text-pink-500 font-black italic uppercase text-shadow">ACCESS GATE</h1>
+                            <p class="text-white/40 text-[10px] tracking-widest">VERIFIKASI DIPERLUKAN</p>
+                        </div>
+                        <div class="pop-card p-10 rounded-2xl w-full max-w-xs text-center">
+                            <input type="password" id="accessInput" placeholder="KODE AKSES" 
+                                class="access-input w-full py-4 rounded-lg mb-4 text-xl uppercase tracking-widest"
+                                onkeypress="if(event.key==='Enter') checkAccess()">
+                            <button onclick="checkAccess()" class="w-full bg-white text-black font-black py-4 rounded-lg hover:bg-cyan-400 transition-all uppercase tracking-widest shadow-lg">UNLOCK</button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.view === 'main') {
+                app.innerHTML = `
+                    <div class="text-center mb-16">
+                        <h1 class="font-neon text-6xl sm:text-7xl text-pink-500 font-black italic tracking-tighter uppercase leading-none">TENSE</h1>
+                        <h2 class="font-neon text-4xl sm:text-5xl text-cyan-400 font-black italic uppercase">MASTER</h2>
+                        <p class="text-white/30 text-[10px] mt-4 tracking-[0.5em] uppercase">Pilih Kategori Tenses Utama</p>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-8 px-4">
+                        <div onclick="navigateTo('category', 'present')" class="pop-card category-card rounded-3xl group">
+                            <i data-lucide="clock" class="w-12 h-12 mx-auto mb-4 text-cyan-400 transition-transform group-hover:scale-110"></i>
+                            <h3 class="font-neon text-xl font-black italic uppercase text-cyan-400">PRESENT</h3>
+                        </div>
+                        <div onclick="navigateTo('category', 'past')" class="pop-card category-card rounded-3xl group">
+                            <i data-lucide="history" class="w-12 h-12 mx-auto mb-4 text-pink-500 transition-transform group-hover:scale-110"></i>
+                            <h3 class="font-neon text-xl font-black italic uppercase text-pink-500">PAST</h3>
+                        </div>
+                        <div onclick="navigateTo('category', 'future')" class="pop-card category-card rounded-3xl group">
+                            <i data-lucide="forward" class="w-12 h-12 mx-auto mb-4 text-purple-400 transition-transform group-hover:scale-110"></i>
+                            <h3 class="font-neon text-xl font-black italic uppercase text-purple-400">FUTURE</h3>
+                        </div>
+                    </div>
+                `;
+            } else if (state.view === 'category') {
+                const category = categories[state.selectedCategory];
+                app.innerHTML = `
+                    <div class="flex items-center justify-between mb-12 px-4">
+                        <button onclick="navigateTo('main')" class="nav-icon-btn text-white/60">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                        </button>
+                        <h2 class="font-neon text-2xl ${category.color} font-black italic uppercase tracking-tighter">${category.label}</h2>
+                        <button onclick="navigateTo('main')" class="nav-icon-btn text-white/60">
+                            <i data-lucide="home" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4 px-4">
+                        ${category.topics.map(topic => `
+                            <div onclick="navigateTo('topic', '${state.selectedCategory}', '${topic.id}')" class="pop-card topic-item p-6 rounded-2xl flex items-center justify-between group">
+                                <div>
+                                    <h4 class="text-white font-black text-lg uppercase italic tracking-tight mb-1">${topic.title}</h4>
+                                    <p class="${category.color} text-[10px] font-mono font-bold tracking-widest uppercase">${topic.formula}</p>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-5 h-5 opacity-20 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (state.view === 'topic') {
+                const category = categories[state.selectedCategory];
+                const topic = category.topics.find(t => t.id === state.selectedTopic);
+                app.innerHTML = `
+                    <div class="flex items-center justify-between mb-8 px-4">
+                        <button onclick="navigateTo('category', '${state.selectedCategory}')" class="nav-icon-btn text-white/60">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                        </button>
+                        <button onclick="navigateTo('main')" class="nav-icon-btn text-white/60">
+                            <i data-lucide="home" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+
+                    <div class="px-4">
+                        <div class="pop-card p-8 rounded-3xl mb-8">
+                            <h1 class="font-neon text-3xl ${category.color} font-black italic uppercase tracking-tighter mb-2">${topic.title}</h1>
+                            <div class="inline-block px-3 py-1 bg-white/10 border border-white/20 rounded-lg mb-6">
+                                <p class="font-mono text-white/80 font-bold tracking-widest text-sm uppercase">${topic.formula}</p>
+                            </div>
+                            <p class="text-white/60 text-sm leading-relaxed italic border-l-2 border-white/20 pl-4">"${topic.desc}"</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h3 class="text-white/20 font-black tracking-[0.4em] uppercase text-[10px] mb-4">Examples (5 Sentences)</h3>
+                            ${topic.examples.map(ex => `
+                                <div class="pop-card p-5 rounded-2xl flex items-center gap-6 border-white/5 bg-white/[0.01]">
+                                    <button onclick="speak('${ex.en.replace(/'/g, "\\'")}', this)" class="btn-play p-3 rounded-xl shrink-0 transition-all flex items-center justify-center">
+                                        <i data-lucide="volume-2" class="w-5 h-5"></i>
+                                    </button>
+                                    <div>
+                                        <p class="text-white font-bold text-lg leading-tight mb-1">"${ex.en}"</p>
+                                        <p class="${category.color} text-[10px] font-black uppercase tracking-widest opacity-60">${ex.id}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        window.onload = () => {
+            render();
+            window.speechSynthesis.getVoices();
+        };
+    </script>
+</body>
+</html>
